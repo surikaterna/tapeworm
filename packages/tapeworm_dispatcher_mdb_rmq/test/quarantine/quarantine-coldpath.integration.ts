@@ -62,7 +62,7 @@ test.each(["changeStream", "oplog"] as const)("%s healthy startup/confirmed deli
 
 test("first oversized record initializes source then store before capture; two poisons reuse readiness", async () => {
   const mq = await rabbit(); const f = await fixture(mq.exchange);
-  await f.db.collection("commits").createIndex({ id: 1 }, { unique: true });
+  await f.db.collection("commits").createIndex({ id: 1 }, { unique: true }, undefined);
   f.commands.length = 0;
   const capture = vi.spyOn(f.store, "capture");
   const adapter = new QuarantineFailureHandler({ ...f.config,
@@ -92,14 +92,14 @@ test("first oversized record initializes source then store before capture; two p
 
 async function breakReadiness(f: Awaited<ReturnType<typeof fixture>>, failure: string) {
   if (failure === "source-index") return;
-  await f.db.collection("commits").createIndex({ id: 1 }, { unique: true });
+  await f.db.collection("commits").createIndex({ id: 1 }, { unique: true }, undefined);
   if (failure === "store-index") {
     await f.db.createCollection("quarantine", { collation: { locale: "en", strength: 1 } });
-    await f.db.collection("quarantine").createIndex({ feed: 1 }, { name: "legacy_unique", unique: true });
+    await f.db.collection("quarantine").createIndex({ feed: 1 }, { name: "legacy_unique", unique: true }, undefined);
   } else vi.spyOn(f.store, "initialize").mockRejectedValueOnce(new Error("Storage unavailable"));
 }
 async function repairReadiness(f: Awaited<ReturnType<typeof fixture>>, failure: string) {
-  if (failure === "source-index") await f.db.collection("commits").createIndex({ id: 1 }, { unique: true });
+  if (failure === "source-index") await f.db.collection("commits").createIndex({ id: 1 }, { unique: true }, undefined);
   if (failure === "store-index") await f.db.collection("quarantine").dropIndex("legacy_unique");
 }
 test.each(["source-index", "store-index", "storage"])("cold %s failure blocks capture/checkpoint; repair retries cached readiness", async (failure) => {

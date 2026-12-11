@@ -5,7 +5,7 @@ import { mongo, rabbitUri } from "../../support/services";
 
 export async function quarantineFixture(leaseMs = 60000, exchange = "quarantine-test", mode: "changeStream" | "oplog" = "changeStream") {
   const mongodb = await mongo();
-  await mongodb.db.collection("commits").createIndex({ id: 1 }, { unique: true });
+  await mongodb.db.collection("commits").createIndex({ id: 1 }, { unique: true }, undefined);
   const config = { mongodb: mongodb.config, rabbitmq: { uri: rabbitUri, exchange }, watchMode: mode };
   const scope = { feed: checkpointFeed(config), sourceCollection: "commits" };
   const store = new MongoQuarantineStore(mongodb.db, "quarantine", { ...scope, leaseMs });
