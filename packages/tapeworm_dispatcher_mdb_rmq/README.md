@@ -175,6 +175,12 @@ fields. Use BSON/EJSON-aware serialization for Timestamp and opaque resume token
 values. Transition saves are read back and checked; three-field stores fail
 clearly. A resolved `save()` must mean durable storage, not queued background I/O.
 
+If your custom store uses EJSON, use `BSON.EJSON` from the same `mongodb` v7
+installation as the dispatcher for both `save()` and `load()`. A `bson@6` parser
+returns v6 `Timestamp` objects that the dispatcher rejects on restart. The v7
+parser can read existing EJSON checkpoints without rewriting them. The built-in
+`MongoResumeTokenStore` used by the CLI reads BSON directly and needs no codec change.
+
 For an unidentifiable legacy checkpoint, stop/fence the old owner, back up its
 document, independently verify its source/destination and watch mode, upgrade the
 store, then explicitly set `DispatcherConfig.adoptLegacyCheckpoint = true` for

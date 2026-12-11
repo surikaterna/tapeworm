@@ -30,9 +30,9 @@ export async function initializeQuarantineIndexes(collection: Collection<Quarant
   // Adding a binary index cannot undo a legacy linguistic unique constraint.
   await validateIndexes(collection);
   await collection.createIndex({ feed: 1, sourceCollection: 1, commitId: 1 },
-    { unique: true, name: "quarantine_identity", collation: simpleCollation });
+    { unique: true, name: "quarantine_identity", collation: simpleCollation }, undefined);
   await collection.createIndex({ feed: 1, sourceCollection: 1, _id: 1 },
-    { name: "quarantine_scope_id", collation: simpleCollation });
+    { name: "quarantine_scope_id", collation: simpleCollation }, undefined);
   await collection.createIndex({ feed: 1, sourceCollection: 1, status: 1, _id: 1 },
-    { name: "quarantine_status_id", collation: simpleCollation });
+    { name: "quarantine_status_id", collation: simpleCollation }, undefined);
 }

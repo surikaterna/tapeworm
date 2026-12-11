@@ -104,7 +104,7 @@ test.each(["quarantine_identity", "legacy_unique", "quarantine_scope_id", "legac
   const collection = f.db.collection("quarantine");
   try {
     if (name === "legacy_beside_binary") await new MongoQuarantineStore(f.db, "quarantine", scope).initialize();
-    await collection.createIndex({ feed: 1, sourceCollection: 1, commitId: 1 }, { name, unique: name !== "quarantine_scope_id" });
+    await collection.createIndex({ feed: 1, sourceCollection: 1, commitId: 1 }, { name, unique: name !== "quarantine_scope_id" }, undefined);
     const before: unknown[] = await collection.listIndexes().toArray();
     const store = new MongoQuarantineStore(f.db, "quarantine", scope);
     const reference = sourceReference(commit(1), scope); const id = new ObjectId().toHexString();
@@ -121,7 +121,7 @@ test("unrelated linguistic nonunique indexes do not block binary quarantine init
   const f = await fixture(); const scope = { feed: "feed", sourceCollection: "commits" };
   try {
     const collection = f.db.collection("quarantine");
-    await collection.createIndex({ code: 1 }, { name: "operator_diagnostics" });
+    await collection.createIndex({ code: 1 }, { name: "operator_diagnostics" }, undefined);
     const store = new MongoQuarantineStore(f.db, "quarantine", scope);
     const reference = sourceReference(commit(1), scope);
     const captured = await store.capture(reference, "message-too-large");
@@ -152,7 +152,7 @@ test.each([1, 2])("source binary lookup resolves exact case/accent ids with poin
   const f = await fixture(); const scope = { feed: "feed", sourceCollection: "sources" };
   try {
     const sources = await f.db.createCollection("sources", { collation: { locale: "en", strength } });
-    await sources.createIndex({ id: 1 }, { unique: true, collation: { locale: "simple" } });
+    await sources.createIndex({ id: 1 }, { unique: true, collation: { locale: "simple" } }, undefined);
     const ids = ["Commit-A", "commit-a", "Cafe", "Café"];
     const values = ids.map((id, n) => ({ ...commit(n), id }));
     await sources.insertMany(values);
